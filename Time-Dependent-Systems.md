@@ -37,16 +37,32 @@ Let's look at a more concrete example, involving time dependent hamiltonian and 
 
 ```julia
 # New type, subtype of QuEquation
-immutable QuSchrodingerEqTD <: QuEquation{1}
+immutable QuLindbladMasterEqTD <: QuEquation{1}
 end
 
 # Time dependent functions
-function fn(H, t)
+function h_td(H, t)
     expm(H*t)
 end
 
+function cops_td(cops, t)
+    op = []
+    for cop in cops
+        push!(op, expm(cop*t))
+    end
+    return op
+end
+
 # QuDynamics.operator for the new type 
-function QuDynamics.operator(eq::QuSchrodingerEqTD, t)
-    QuDynamics.lindblad_op(fn(sigmax, t), 
+function QuDynamics.operator(eq::QuLindbladMasterEqTD, t)
+    QuDynamics.lindblad_op(h_td(sigmax, t), cops_td([lowerop(2)], t)) 
+end
+
+# QuPropagator construct
+qprop = QuPropagator(QuLindbladMasterEqTD(), statevec(1, FiniteBasis(2))*statevec(1, FiniteBasis(2))', 0.:0.1:2*pi, QuExpmV())
+
+# play around with evolved states 
+for (t, psi) in qprop
+    # do something with psi or/and t
 end
 ``` 
