@@ -8,7 +8,8 @@ Let's look at an example :
 
 ```julia
 # New type, subtype of QuEquation
-immutable QuSchrodingerEqTD <: QuEquation{1}
+# Caching the operator therefore QuEquation{0}
+immutable QuSchrodingerEqTD <: QuEquation{0}
 end
 
 # Time dependent functions, there are no collapse operators here, 
@@ -37,7 +38,7 @@ Let's look at a more concrete example, involving time dependent hamiltonian and 
 
 ```julia
 # New type, subtype of QuEquation
-immutable QuLindbladMasterEqTD <: QuEquation{1}
+immutable QuLindbladMasterEqTD <: QuEquation{0}
 end
 
 # Time dependent functions
